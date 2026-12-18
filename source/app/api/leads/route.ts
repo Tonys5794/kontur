@@ -1,0 +1,2 @@
+import {lead,put,sameOrigin,json} from "@/lib/crm-db";
+export async function POST(req:Request){if(!sameOrigin(req))return json({error:"Forbidden"},403);try{const raw=await req.json();if(!raw?.name||!raw?.contact)return json({error:"Имя и контакт обязательны"},400);const row=lead({...raw,status:"Новая",manager:"",notes:[],budget:raw.budget||0});await put(row.id,"lead",row);return json(row,201)}catch{return json({error:"Не удалось сохранить заявку"},503)}}
