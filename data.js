@@ -22,11 +22,11 @@ function readStore(key,fallback){try{return JSON.parse(localStorage.getItem('kon
 function writeStore(key,value){localStorage.setItem('kontur-'+key,JSON.stringify(value))}
 const projects=readStore('projects',defaultProjects);
 const pricing={warm:64000,pre:85000,turnkey:110000,gas:1,ceramic:1.15,frame:.83,strip:-250000,piles:-400000,two:1.04};
-async function loadConfig(){try{const r=await fetch('/api/config',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d?.projects)projects.splice(0,projects.length,...d.projects);else projects.splice(0,projects.length,...defaultProjects);if(d?.settings)Object.assign(pricing,d.settings)}catch{}}
+async function loadConfig(){window.EstimateEngine=await import('./estimate-engine.mjs');try{const r=await fetch('/api/config',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d?.projects)projects.splice(0,projects.length,...d.projects);else projects.splice(0,projects.length,...defaultProjects);if(d?.settings)Object.assign(pricing,d.settings)}catch{}}
 async function loadScripts(list){await loadConfig();for(const src of list)await new Promise((ok,fail)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.body.appendChild(s)})}
 const fmt=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
 const money=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function imageSrc(p){return /^data:image\/(png|jpeg|webp);base64,/.test(p.image)?p.image:'assets/'+encodeURIComponent(p.image)}
-async function saveLead(data){const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error('Не удалось отправить заявку. Попробуйте ещё раз.');return r.json()}
+async function saveLead(data){const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.error||'Не удалось отправить заявку. Попробуйте ещё раз.')}return r.json()}
 function exportText(name,content){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}

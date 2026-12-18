@@ -10,3 +10,5 @@
 @media(max-width:680px){.detail-summary{grid-template-columns:1fr 1fr}.detail-summary>div:last-child{grid-column:span 2}.deal-drawer .detail-split,.integration-grid{grid-template-columns:1fr}.deal-drawer .history{padding:16px 0 0}.deal-drawer #modal-body,.deal-drawer .modal-head{padding:14px}.focus-bar{gap:5px}.focus-bar button{padding:7px 8px}.deal-drawer{width:100vw}.stage-track button{min-width:88px}}
 
 .deal h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.toolbar>input.search{width:min(360px,100%)}.task-row input,td input[type=checkbox]{accent-color:var(--green)}
+
+.estimate-record{margin-top:22px;padding:14px;background:#f6f7f4;border:1px solid var(--line)}.estimate-record .dash-row{margin-top:9px;align-items:baseline}.estimate-record .dash-row strong{white-space:nowrap}
