@@ -12,5 +12,11 @@ export function lead(raw:any,old?:any){
  const now=new Date().toISOString();
  const status=stages.includes(raw.status)?raw.status:"Новая";
  const date=old?.date||now;
- return {id:old?.id||crypto.randomUUID(),date,status,name:str(raw.name,100),contact:str(raw.contact,150),channel:str(raw.channel,50),contactMethod:str(raw.contactMethod,50),context:str(raw.context,400),message:str(raw.message,2000),budget:Math.min(1e9,Math.max(0,Number(raw.budget)||0)),manager:str(raw.manager,80),next:str(raw.next,250),due:str(raw.due,25),lostReason:str(raw.lostReason,250),notes:(Array.isArray(raw.notes)?raw.notes:[]).slice(-100).map((n:any)=>({date:str(n.date,32),text:str(n.text,1000)})),history:[...(old?.history||[]),...(!old||status!==old.status?[{date:now,text:old?"Этап: "+status:"Заявка создана"}]:[])].slice(-100),updated:now,demo:old?.demo||!!raw.demo}
+ const steps:Record<string,[string,number]>={"Новая":["Связаться с клиентом",0],"Квалификация":["Уточнить участок и бюджет",1],"Встреча":["Согласовать дату встречи",1],"Смета":["Обсудить смету с клиентом",2],"Договор":["Согласовать договор",2]};
+ let next=str(raw.next,250),due=str(raw.due,25);
+ const changed=!old||old.status!==status;
+ if(changed&&steps[status]&&(!next||old&&next===old.next)&&(!due||old&&due===old.due)){const [n,days]=steps[status];next=n;due=new Date(Date.now()+days*86400000+7*3600000).toISOString().slice(0,10)}
+ if(changed&&!steps[status]){next="";due=""}
+
+ return {id:old?.id||crypto.randomUUID(),date,status,name:str(raw.name,100),contact:str(raw.contact,150),channel:str(raw.channel,50),contactMethod:str(raw.contactMethod,50),context:str(raw.context,400),message:str(raw.message,2000),budget:Math.min(1e9,Math.max(0,Number(raw.budget)||0)),manager:str(raw.manager,80),next,due,lostReason:str(raw.lostReason,250),notes:(Array.isArray(raw.notes)?raw.notes:[]).slice(-100).map((n:any)=>({date:str(n.date,32),text:str(n.text,1000)})),history:[...(old?.history||[]),...(!old||status!==old.status?[{date:now,text:old?"Этап: "+status:"Заявка создана"}]:[])].slice(-100),updated:now,demo:old?.demo||!!raw.demo}
 }
